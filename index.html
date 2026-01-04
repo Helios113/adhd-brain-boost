@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7C3AED">
+    <title>ADHD Brain Boost</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f3ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+        .header {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 20px; font-weight: bold; color: #7C3AED; }
+        .streak { background: #fff7ed; padding: 8px 16px; border-radius: 8px; color: #ea580c; font-weight: 600; }
+        .tabs {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 0 16px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .tab {
+            padding: 12px 16px;
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        .tab.active { color: #7C3AED; border-bottom-color: #7C3AED; }
+        .content { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+        .tip-card {
+            background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+        .activity {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .activity.completed { border-color: #10b981; background: #f0fdf4; }
+        .exercise-card {
+            border-left: 4px solid #7C3AED;
+            padding: 16px;
+            margin-bottom: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .hidden { display: none !important; }
+        .timer-display { font-size: 64px; font-weight: bold; text-align: center; margin: 32px 0; color: #7C3AED; }
+        .timer-controls { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: #7C3AED; color: white; }
+        .btn-primary:hover { background: #6d28d9; }
+        .btn-secondary { background: #e5e7eb; color: #1f2937; }
+        h2 { font-size: 24px; margin-bottom: 16px; color: #1f2937; }
+        h3 { font-size: 18px; margin-bottom: 12px; color: #1f2937; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">🧠 ADHD Brain Boost</div>
+            <div class="streak">⚡ <span id="streakDays">0</span> day streak</div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard</button>
+        <button class="tab" data-tab="exercises" onclick="showTab('exercises')">Exercises</button>
+        <button class="tab" data-tab="timer" onclick="showTab('timer')">Timer</button>
+        <button class="tab" data-tab="coaching" onclick="showTab('coaching')">Coaching</button>
+        <button class="tab" data-tab="nutrition" onclick="showTab('nutrition')">Nutrition</button>
+        <button class="tab" data-tab="progress" onclick="showTab('progress')">Progress</button>
+    </div>
+
+    <div class="content">
+        <div id="dashboard-tab" class="tab-content">
+            <div class="tip-card">
+                <h3>💡 Dr. Hallowell's Daily Wisdom</h3>
+                <p id="dailyTip"></p>
+            </div>
+            <div class="card">
+                <h2>📋 Today's Activities</h2>
+                <div id="activities"></div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div style="font-size: 32px; margin-bottom: 8px;">✓</div>
+                    <div>Completed Today</div>
+                    <div style="font-size: 24px; font-weight: bold; margin-top: 8px;" id="completedCount">0/4</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 32px; margin-bottom: 8px;">📅</div>
+                    <div>Current Streak</div>
+                    <div style="font-size: 24px; font-weight: bold; margin-top: 8px;" id="streakDisplay">0 days</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 32px; margin-bottom: 8px;">📈</div>
+                    <div>Focus Level</div>
+                    <div style="font-size: 24px; font-weight: bold; margin-top: 8px;" id="focusLevel">Building</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="exercises-tab" class="tab-content hidden">
+            <div class="card">
+                <h2>🤸 Balance & Coordination (10 min, 2x daily)</h2>
+                <p style="margin-bottom: 20px; color: #6b7280;">Stimulates cerebellum → prefrontal cortex connection. Research shows improvements at 3-6 months.</p>
+                
+                <div class="exercise-card">
+                    <h3>1. Single Leg Stand (2 min)</h3>
+                    <p>Stand on one leg 30 sec, switch. Focus on fixed point. Advanced: close eyes 10 sec.</p>
+                    <p style="color: #7C3AED; margin-top: 8px;"><em>✨ Improves vestibular system & focus</em></p>
+                </div>
+                
+                <div class="exercise-card">
+                    <h3>2. Heel-to-Toe Walk (2 min)</h3>
+                    <p>Walk straight line, heel directly to toes. 10 steps forward, 10 backward.</p>
+                    <p style="color: #7C3AED; margin-top: 8px;"><em>✨ Enhances coordination & spatial awareness</em></p>
+                </div>
+                
+                <div class="exercise-card">
+                    <h3>3. Cross-Crawl (2 min)</h3>
+                    <p>Touch right elbow to left knee, alternate continuously. Slow and controlled.</p>
+                    <p style="color: #7C3AED; margin-top: 8px;"><em>✨ Connects brain hemispheres, improves working memory</em></p>
+                </div>
+                
+                <div class="exercise-card">
+                    <h3>4. Balance Circles (2 min)</h3>
+                    <p>Stand on one leg, draw circles in air with other foot. 10 clockwise, 10 counter. Switch.</p>
+                    <p style="color: #7C3AED; margin-top: 8px;"><em>✨ Strengthens prefrontal-cerebellar connection</em></p>
+                </div>
+                
+                <div class="exercise-card">
+                    <h3>5. Eye Tracking (2 min)</h3>
+                    <p>Follow thumb with eyes only (head still). Trace H pattern: left, right, up, down, diagonals.</p>
+                    <p style="color: #7C3AED; margin-top: 8px;"><em>✨ Improves reading & visual processing</em></p>
+                </div>
+
+                <div class="exercise-card">
+                    <h3>6. Stand & Clap Overhead (1 min)</h3>
+                    <p>One foot, clap overhead 10x. Switch legs. Maintain balance throughout.</p>
+                    <p style="color: #7C3AED; margin-top: 8px;"><em>✨ Multi-region brain activation</em></p>
+                </div>
+
+                <div class="exercise-card">
+                    <h3>7. Foot Tracing (2 min)</h3>
+                    <p>One leg standing, trace shapes/numbers with other foot (circle, square, 0-9). Switch.</p>
+                    <p style="color: #7C3AED; margin-top: 8px;"><em>✨ Enhances proprioception & motor control</em></p>
+                </div>
+
+                <div class="exercise-card">
+                    <h3>8. Ball Toss Balance (3 min)</h3>
+                    <p>Stand one leg, toss ball hand to hand. Switch legs every 30 sec.</p>
+                    <p style="color: #7C3AED; margin-top: 8px;"><em>✨ Hand-eye coordination + balance challenge</em></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🧘 Mindfulness & Breathing (5-10 min daily)</h2>
+                
+                <div class="exercise-card" style="border-left-color: #3b82f6;">
+                    <h3>5-4-3-2-1 Grounding (3 min)</h3>
+                    <p>Name 5 things you see, 4 hear, 3 touch, 2 smell, 1 taste. Calms racing thoughts.</p>
+                </div>
+                
+                <div class="exercise-card" style="border-left-color: #3b82f6;">
+                    <h3>Box Breathing (2 min)</h3>
+                    <p>In-4, hold-4, out-4, hold-4. Repeat 4-6x. Activates calm response, improves focus.</p>
+                </div>
+                
+                <div class="exercise-card" style="border-left-color: #3b82f6;">
+                    <h3>Body Scan (5 min)</h3>
+                    <p>Notice sensations toes → head. Release tension. Don't judge, observe.</p>
+                </div>
+
+                <div class="exercise-card" style="border-left-color: #3b82f6;">
+                    <h3>Mindful Walking (10 min)</h3>
+                    <p>Walk slowly. Notice each foot lift, move, place. Observe surroundings without judgment.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>💪 Best Physical Activities for ADHD (20-30 min daily)</h2>
+                <p style="margin-bottom: 20px; color: #6b7280;">Exercise = natural ADHD medication. Boosts dopamine & norepinephrine.</p>
+                
+                <div class="exercise-card" style="border-left-color: #059669;">
+                    <h3>Martial Arts ⭐ Best</h3>
+                    <p>Karate, Jiu-Jitsu combine physical + mental focus + structure.</p>
+                </div>
+                
+                <div class="exercise-card" style="border-left-color: #059669;">
+                    <h3>Basketball/Team Sports</h3>
+                    <p>Fast-paced, constant decisions, social engagement = body doubling.</p>
+                </div>
+                
+                <div class="exercise-card" style="border-left-color: #059669;">
+                    <h3>Dance</h3>
+                    <p>Any style. Rhythm + balance + creativity. Music = dopamine boost.</p>
+                </div>
+
+                <div class="exercise-card" style="border-left-color: #059669;">
+                    <h3>Yoga</h3>
+                    <p>Vinyasa/Power Yoga = physical challenge + mindfulness. Research-proven benefits.</p>
+                </div>
+
+                <div class="exercise-card" style="border-left-color: #059669;">
+                    <h3>Swimming</h3>
+                    <p>Rhythmic breathing regulates nervous system. Solo option, low injury.</p>
+                </div>
+
+                <div class="exercise-card" style="border-left-color: #059669;">
+                    <h3>Skateboarding/Rollerblading</h3>
+                    <p>High novelty keeps ADHD brains engaged. Progressive skill building.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="timer-tab" class="tab-content hidden">
+            <div class="card">
+                <h2>⏱️ Exercise Timer</h2>
+                <p style="margin-bottom: 20px;">10-minute session timer. Each exercise ~2 minutes.</p>
+                <div class="timer-display" id="timerDisplay">10:00</div>
+                <div class="timer-controls">
+                    <button class="btn btn-primary" id="startBtn" onclick="startTimer()">Start</button>
+                    <button class="btn btn-secondary" id="pauseBtn" onclick="pauseTimer()" disabled>Pause</button>
+                    <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
+                </div>
+                <div style="margin-top: 24px; padding: 16px; background: #f3f4f6; border-radius: 8px;">
+                    <p><strong>Suggested Routine:</strong></p>
+                    <p>0-2 min: Single Leg Stand</p>
+                    <p>2-4 min: Heel-to-Toe Walk</p>
+                    <p>4-6 min: Cross-Crawl</p>
+                    <p>6-8 min: Balance Circles</p>
+                    <p>8-10 min: Eye Tracking</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="coaching-tab" class="tab-content hidden">
+            <div class="card">
+                <h2>🎯 Dr. Hallowell's ADHD Success Strategies</h2>
+                
+                <div style="border-left: 4px solid #10b981; padding: 16px; margin: 16px 0; background: #f0fdf4;">
+                    <h3>📍 Structure & Environment</h3>
+                    <p>Dedicated spaces per activity. Remove visual distractions. Use timers/alarms liberally.</p>
+                </div>
+
+                <div style="border-left: 4px solid #3b82f6; padding: 16px; margin: 16px 0; background: #eff6ff;">
+                    <h3>⚡ Harness Hyperfocus</h3>
+                    <p>Find genuinely interesting work. ADHD brains excel when engaged. Make tasks exciting.</p>
+                </div>
+
+                <div style="border-left: 4px solid #7C3AED; padding: 16px; margin: 16px 0; background: #f5f3ff;">
+                    <h3>🎯 Break Everything Down</h3>
+                    <p>Large tasks overwhelm. Create tiny achievable steps. Celebrate each win.</p>
+                </div>
+
+                <div style="border-left: 4px solid #f59e0b; padding: 16px; margin: 16px 0; background: #fffbeb;">
+                    <h3>🤝 Body Doubling</h3>
+                    <p>Work alongside others (even silently). External accountability without pressure.</p>
+                </div>
+
+                <div style="border-left: 4px solid #ec4899; padding: 16px; margin: 16px 0; background: #fdf2f8;">
+                    <h3>💪 Exercise = Medicine</h3>
+                    <p>Physical activity → dopamine + norepinephrine (same as meds). 20-30 min daily.</p>
+                </div>
+
+                <div style="border-left: 4px solid #eab308; padding: 16px; margin: 16px 0; background: #fefce8;">
+                    <h3>📝 External Memory</h3>
+                    <p>Don't trust working memory. Write immediately. Apps, notes, voice memos - anything.</p>
+                </div>
+
+                <div style="border-left: 4px solid #ef4444; padding: 16px; margin: 16px 0; background: #fef2f2;">
+                    <h3>😴 Sleep Non-Negotiable</h3>
+                    <p>ADHD brains need quality sleep for attention & emotion regulation. Consistent schedule.</p>
+                </div>
+
+                <div style="border-left: 4px solid #6366f1; padding: 16px; margin: 16px 0; background: #eef2ff;">
+                    <h3>🎁 Celebrate Strengths</h3>
+                    <p>ADHD = gifts: creativity, energy, resilience, thinking differently. Focus on what works.</p>
+                </div>
+
+                <div style="border-left: 4px solid #14b8a6; padding: 16px; margin: 16px 0; background: #f0fdfa;">
+                    <h3>⏰ Honor Your Rhythms</h3>
+                    <p>Schedule demanding tasks during YOUR peak focus times. Know your patterns.</p>
+                </div>
+
+                <div style="border-left: 4px solid #f97316; padding: 16px; margin: 16px 0; background: #fff7ed;">
+                    <h3>🎯 Create Urgency</h3>
+                    <p>ADHD brains respond to deadlines. Artificial deadlines work too - use them!</p>
+                </div>
+            </div>
+
+            <div style="background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%); padding: 24px; border-radius: 12px; margin-top: 24px;">
+                <h3 style="margin-bottom: 16px;">💡 Dr. Hallowell's Philosophy:</h3>
+                <p style="font-size: 20px; font-style: italic; margin-bottom: 16px;">"I don't treat disabilities; I help unwrap gifts!"</p>
+                <p>ADHD is a trait with challenges AND advantages. Goal: manage difficulties while maximizing unique strengths.</p>
+            </div>
+        </div>
+
+        <div id="nutrition-tab" class="tab-content hidden">
+            <div class="card">
+                <h2>🥗 Nutrition for ADHD Brain Health</h2>
+                
+                <div style="padding: 16px; background: #f0fdf4; border-radius: 8px; margin-bottom: 16px;">
+                    <h3 style="color: #059669;">✓ Foods That Help ADHD</h3>
+                    <ul style="margin-top: 12px; line-height: 1.8;">
+                        <li><strong>Protein-rich foods</strong> - eggs, chicken, fish, nuts, beans. Increase dopamine production.</li>
+                        <li><strong>Omega-3 fatty acids</strong> - salmon, sardines, walnuts, flaxseed. Support brain structure & function.</li>
+                        <li><strong>Complex carbs</strong> - oatmeal, whole grains, sweet potato. Steady energy, no crashes.</li>
+                        <li><strong>Iron-rich foods</strong> - lean meat, spinach, lentils. Low iron linked to worse ADHD symptoms.</li>
+                        <li><strong>Zinc sources</strong> - pumpkin seeds, cashews, chickpeas. Helps dopamine regulation.</li>
+                        <li><strong>Magnesium foods</strong> - dark chocolate, avocado, banana. Calms nervous system.</li>
+                        <li><strong>Fruits & vegetables</strong> - especially berries, leafy greens. Antioxidants protect brain.</li>
+                    </ul>
+                </div>
+
+                <div style="padding: 16px; background: #fef2f2; border-radius: 8px; margin-bottom: 16px;">
+                    <h3 style="color: #dc2626;">✗ Foods to Limit/Avoid</h3>
+                    <ul style="margin-top: 12px; line-height: 1.8;">
+                        <li><strong>Refined sugar</strong> - causes energy spikes & crashes, worsens symptoms.</li>
+                        <li><strong>Artificial colors/preservatives</strong> - some studies link to hyperactivity.</li>
+                        <li><strong>Processed foods</strong> - lack nutrients, often high in problem ingredients.</li>
+                        <li><strong>Excessive caffeine</strong> - can increase anxiety, disrupt sleep (small amounts OK).</li>
+                        <li><strong>Simple carbs</strong> - white bread, pastries. Rapid blood sugar fluctuations.</li>
+                    </ul>
+                </div>
+
+                <div style="padding: 16px; background: #eff6ff; border-radius: 8px;">
+                    <h3 style="color: #3b82f6;">💊 Supplements to Consider (Consult Doctor)</h3>
+                    <ul style="margin-top: 12px; line-height: 1.8;">
+                        <li><strong>Omega-3 (EPA/DHA)</strong> - 1000-2000mg daily. Research shows symptom improvement.</li>
+                        <li><strong>Zinc</strong> - 15-30mg. Many with ADHD are deficient.</li>
+                        <li><strong>Magnesium</strong> - 200-400mg. Helps with sleep & calming.</li>
+                        <li><strong>Iron</strong> - if deficient (get tested first).</li>
+                        <li><strong>Vitamin D</strong> - if deficient. Linked to attention & mood.</li>
+                        <li><strong>B-Complex</strong> - supports neurotransmitter production.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🍽️ Eating Strategies for ADHD</h2>
+                <div style="line-height: 1.8;">
+                    <p><strong>• Protein breakfast</strong> - sets dopamine baseline for the day</p>
+                    <p><strong>• Eat every 3-4 hours</strong> - prevents blood sugar dips that worsen focus</p>
+                    <p><strong>• Protein + complex carb combos</strong> - sustained energy without crashes</p>
+                    <p><strong>• Meal prep</strong> - decision fatigue is real with ADHD</p>
+                    <p><strong>• Keep healthy snacks visible</strong> - nuts, fruit, hard-boiled eggs</p>
+                    <p><strong>• Hydrate consistently</strong> - dehydration impairs attention</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="progress-tab" class="tab-content hidden">
+            <div class="card">
+                <h2>📊 Expected Timeline (Based on Research)</h2>
+                
+                <div style="margin-top: 20px;">
+                    <div style="border-left: 4px solid #7C3AED; padding: 16px; margin-bottom: 16px; background: #f5f3ff;">
+                        <h3 style="color: #7C3AED;">Week 1-2</h3>
+                        <p>Building habit. May notice improved sleep, slightly better focus.</p>
+                    </div>
+
+                    <div style="border-left: 4px solid #7C3AED; padding: 16px; margin-bottom: 16px; background: #f5f3ff;">
+                        <h3 style="color: #7C3AED;">Month 1-2</h3>
+                        <p>Cerebellar stimulation creating new neural pathways. Small improvements in working memory & emotional regulation.</p>
+                    </div>
+
+                    <div style="border-left: 4px solid #7C3AED; padding: 16px; margin-bottom: 16px; background: #f5f3ff;">
+                        <h3 style="color: #7C3AED;">Month 3-6</h3>
+                        <p>Noticeable changes in focus, organization, concentration. Reading & learning feel easier. This is when most people see real results.</p>
+                    </div>
+
+                    <div style="border-left: 4px solid #7C3AED; padding: 16px; margin-bottom: 16px; background: #f5f3ff;">
+                        <h3 style="color: #7C3AED;">Month 6-9</h3>
+                        <p>Significant improvements emerge. Many report life-changing results in attention, emotional control, confidence.</p>
+                    </div>
+
+                    <div style="border-left: 4px solid #7C3AED; padding: 16px; margin-bottom: 16px; background: #f5f3ff;">
+                        <h3 style="color: #7C3AED;">Month 9-12</h3>
+                        <p>Hardwiring phase - changes become lasting. Skills more automatic, less prefrontal effort needed.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📈 Track Your Improvements</h2>
+                <p style="margin-bottom: 16px;">Monitor monthly:</p>
+                <ul style="line-height: 1.8;">
+                    <li>• Focus & concentration duration</li>
+                    <li>• Working memory (instructions, numbers, lists)</li>
+                    <li>• Reading comprehension & speed</li>
+                    <li>• Organization & planning</li>
+                    <li>• Emotional regulation (less reactivity)</li>
+                    <li>• Physical coordination & balance</li>
+                    <li>• Overall confidence & energy</li>
+                </ul>
+            </div>
+
+            <div style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); padding: 24px; border-radius: 12px;">
+                <h3 style="margin-bottom: 16px;">🌟 Keys to Success</h3>
+                <p style="margin-bottom: 8px;">✓ <strong>Consistency > Perfection</strong> - 5 minutes beats skipping</p>
+                <p style="margin-bottom: 8px;">✓ <strong>Combine approaches</strong> - exercises + coaching + lifestyle work together</p>
+                <p style="margin-bottom: 8px;">✓ <strong>Be patient</strong> - neuroplasticity takes 3-9 months for major changes</p>
+                <p>✓ <strong>Track what works for YOU</strong> - everyone's ADHD is unique</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const data = {
+            streak: 0,
+            completed: {morning: false, evening: false, mindfulness: false, exercise: false},
+            lastDate: null
+        };
+
+        const tips = [
+            "Find the right kind of difficult - challenge yourself where ADHD gives you an edge: creativity, hyperfocus, innovation.",
+            "Structure your environment for success. Put distractions away, use timers, create dedicated work spaces.",
+            "Exercise is medication. Even 10 minutes stimulates your cerebellum and improves focus.",
+            "Connect with people who 'get' you. Social support is crucial for managing ADHD.",
+            "Break tasks into tiny steps. ADHD brains love checking things off - give yourself many small wins.",
+            "Use 'body doubling' - work alongside someone even in silence. It helps maintain focus.",
+            "Honor your brain's natural rhythms. Schedule demanding tasks during your peak focus times.",
+            "Celebrate what works! ADHD brains thrive on positive reinforcement, not criticism.",
+            "ADHD is a trait, not a deficit. You have unique strengths - unwrap the gift!",
+            "Sleep is non-negotiable. Your brain needs rest to regulate attention and emotions.",
+            "Write everything down immediately. Don't trust your working memory - externalize it.",
+            "Create urgency artificially. ADHD brains respond to deadlines - make them work for you.",
+            "Find work that naturally interests you. Motivation isn't a character flaw when you have ADHD.",
+            "Use music strategically. It can help some ADHD brains focus, distract others. Experiment!",
+            "Forgive yourself quickly. ADHD comes with mistakes - self-criticism just makes it worse."
+        ];
+
+        function loadData() {
+            const saved = localStorage.getItem('adhdData');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                data.streak = parsed.streak || 0;
+                data.completed = parsed.completed || data.completed;
+                data.lastDate = parsed.lastDate;
+                checkDateReset();
+            }
+            updateUI();
+        }
+
+        function saveData() {
+            data.lastDate = new Date().toDateString();
+            localStorage.setItem('adhdData', JSON.stringify(data));
+        }
+
+        function checkDateReset() {
+            const today = new Date().toDateString();
+            if (data.lastDate && data.lastDate !== today) {
+                const allDone = Object.values(data.completed).every(v => v);
+                if (allDone) data.streak++;
+                else data.streak = 0;
+                data.completed = {morning: false, evening: false, mindfulness: false, exercise: false};
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('streakDays').textContent = data.streak;
+            document.getElementById('streakDisplay').textContent = data.streak + ' days';
+            const count = Object.values(data.completed).filter(Boolean).length;
+            document.getElementById('completedCount').textContent = count + '/4';
+            document.getElementById('focusLevel').textContent = count >= 3 ? 'High' : 'Building';
+            
+            const activities = ['Morning Balance (10 min)', 'Evening Balance (10 min)', 'Mindfulness (5 min)', 'Physical Activity (20+ min)'];
+            const keys = ['morning', 'evening', 'mindfulness', 'exercise'];
+            document.getElementById('activities').innerHTML = activities.map((act, i) => 
+                `<div class="activity ${data.completed[keys[i]] ? 'completed' : ''}" onclick="toggleActivity('${keys[i]}')">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>${data.completed[keys[i]] ? '✓' : '○'} ${act}</span>
+                        <span style="color: #6b7280; font-size: 14px;">${['Cerebellar', 'Coordination', 'Emotional regulation', 'Natural ADHD medicine'][i]}</span>
+                    </div>
+                </div>`
+            ).join('');
+        }
+
+        function toggleActivity(key) {
+            data.completed[key] = !data.completed[key];
+            saveData();
+            updateUI();
+        }
+
+        function showTab(tab) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            // Show the selected tab content
+            const tabContent = document.getElementById(tab + '-tab');
+            if (tabContent) {
+                tabContent.classList.remove('hidden');
+            }
+            
+            // Activate the clicked tab button
+            const tabButton = document.querySelector(`.tab[data-tab="${tab}"]`);
+            if (tabButton) {
+                tabButton.classList.add('active');
+            }
+        }
+
+        let timer = null;
+        let timeLeft = 600;
+        let isRunning = false;
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    isRunning = false;
+                    alert('Exercise complete! Great job! 🎉');
+                    resetTimer();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            timeLeft = 600;
+            updateTimerDisplay();
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            document.getElementById('timerDisplay').textContent = 
+                mins + ':' + (secs < 10 ? '0' : '') + secs;
+        }
+
+        document.getElementById('dailyTip').textContent = tips[Math.floor(Math.random() * tips.length)];
+        loadData();
+    </script>
+</body>
+</html>
